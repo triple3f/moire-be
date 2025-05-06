@@ -1,0 +1,136 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+class MasterFaqSeeder extends Seeder
+{
+    public function run()
+    {
+        // Insert data into the master_faq table
+        DB::table('master_faq')->insert([
+            [
+                'id' => 1,
+                'lang' => 'id',
+                'answer' => 'BSS API adalah layanan dari BSS yang memberikan akses kepada pelaku usaha khususnya Fintech untuk dapat menggunakan berbagai macam layanan perbankan seperti transfer, cek mutasi, cek saldo dan lain sebagainya. BSS API sudah disesuaikan dengan Standar Nasional Open API Pembayaran yang ditetapkan Bank Indonesia',
+                'question' => 'Apa itu BSS API?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 2,
+                'lang' => 'id',
+                'answer' => 'Lakukan pengujian kerja sama API BSS, melakukan pengembangan layanan API sesuai dokumen teknis, melakukan pengujian atas layanan API yang telah dikembangkan dan melakukan aktivasi serta implementasi agar layanan API yang telah dikembangkan dapat digunakan. Untuk informasi lebih lanjut bisa menghubungi BPD.Digital@banksampoerna.com.',
+                'question' => 'Bagaimana melakukan pengajuan kerjasama dengan BSS API?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 3,
+                'lang' => 'id',
+                'answer' => 'Lakukan klik pada tombol selengkapnya pada API Products yang tersedia, akan muncul dokumentasi terkait produk-produk BSS API.',
+                'question' => 'Bagaimana cara mempelajari lebih lanjut tentang BSS API?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 4,
+                'lang' => 'id',
+                'answer' => 'Akses sandbox BSS API tidak dikenakan biaya apapun.',
+                'question' => 'Apakah terdapat biaya dalam melakukan akses ke BSS API?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 5,
+                'lang' => 'id',
+                'answer' => 'Lakukan klik pada tombol Unduh Dokumentasi ketika anda melakukan akses pada produk-produk BSS API.',
+                'question' => 'Apakah saya dapat mengunduh dokumen spec BSS API? Bagaimana caranya?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 6,
+                'lang' => 'id',
+                'answer' => '###### Public Key adalah kode yang bersifat unik yang digunakan oleh masing-masing Pihak (sebagaimana relevan) untuk proses verifikasi Signature sast mengakses fitur tertentu dari BSS API.   ###### Public Key yang perlu disediakan adalah sebagai berikut:  * Certificate format X.509 * File extension PublicKey = .pub    Untuk meng-extract Public Key dari Private Key bisa menggunakan opsi sebagai berikut:  * openssl rsa -in [PrivateKeyFileName] -pubout -out public_key.pub  ###### Public key dan Private key harrya digunakan pada layanan API berbasis SNAP',
+                'question' => 'Apa itu public key? Bagaimana cara melakukan generate public key?',
+                'category' => 'Teknikal',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 12,
+                'lang' => 'en',
+                'answer' => 'BSS API is a service from BSS that provides access to business players, especially fintech companies, to use various banking services such as transfers, balance checks, transaction history, and others. BSS API is in accordance with the National Open API Payment Standards set by Bank Indonesia.',
+                'question' => 'What is BSS API?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 13,
+                'lang' => 'en',
+                'answer' => 'To apply for collaboration with BSS API, you need to conduct API partnership testing, develop the API services according to the technical documentation, test the developed API services, and then activate and implement them so that the services can be used. For more information, you can contact BPD.Digital@banksampoerna.com.',
+                'question' => 'How can I apply for a partnership with BSS API?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 14,
+                'lang' => 'en',
+                'answer' => 'Click the "See More" button on the available API Products section, and documentation related to the BSS API products will appear.',
+                'question' => 'How can I learn more about BSS API?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 15,
+                'lang' => 'en',
+                'answer' => 'Accessing the BSS API sandbox is free of charge.',
+                'question' => 'Are there any costs to access BSS API?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+            [
+                'id' => 16,
+                'lang' => 'en',
+                'answer' => 'Click the "Download Documentation" button when accessing the BSS API products.',
+                'question' => 'Can I download the BSS API specification document? How?',
+                'category' => 'Umum',
+                'status' => 1,
+                'created_by_id' => NULL,
+                'updated_by_id' => NULL,
+                'deleted_by_id' => NULL,
+            ],
+        ]);
+    }
+}
