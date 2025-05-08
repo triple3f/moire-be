@@ -1,25 +1,12 @@
 <?php
 
+use App\Http\Controllers\Learning\StudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('student')->group(function () {
-    Route::get('/', function () {
-        return response()->json(['message' => 'Student list']);
-    });
-
-    Route::post('/', function () {
-        return response()->json(['message' => 'Create student']);
-    });
-
-    Route::get('/{id}', function ($id) {
-        return response()->json(['message' => "Student detail for id $id"]);
-    });
-
-    Route::put('/{id}', function ($id) {
-        return response()->json(['message' => "Update student with id $id"]);
-    });
-
-    Route::delete('/{id}', function ($id) {
-        return response()->json(['message' => "Delete student with id $id"]);
-    });
+    Route::get('/', [StudentController::class, 'index']);         
+    Route::post('/', [StudentController::class, 'store']);        
+    Route::get('/{id}', [StudentController::class, 'show']);      
+    Route::put('/{id}', [StudentController::class, 'update']);    
+    Route::delete('/{id}', [StudentController::class, 'destroy']); 
 });

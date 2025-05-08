@@ -25,8 +25,8 @@ class UserAccess extends Model
         'updated_at',
     ];
 
-    public function level() 
-    {
-        return $this->belongsTo(UserLevel::class);
-    }
+    // public function level() 
+    // {
+    //     return $this->belongsTo(UserLevel::class);
+    // }
 }

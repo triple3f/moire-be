@@ -27,6 +27,6 @@ Route::prefix('v1')->group(function () {
         require __DIR__ . '/api-group/configuration.php';
         require __DIR__ . '/api-group/classroom.php';
         require __DIR__ . '/api-group/student.php';
-        require __DIR__ . '/api-group/teacher.php';
+        require __DIR__ . '/api-group/instructor.php';
     });
 });

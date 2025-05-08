@@ -23,33 +23,18 @@ class AccessController extends Controller
             $menu = UserMenus::where('url', $menu_slug)->firstOrFail();
             $user = User::find(auth()->id());
 
-            $access = UserAccess::with(['permission', 'level'])
-                ->whereHas('level', fn($q) => $q->where('id', $user->level_id))
-                ->whereHas('permission.menu', fn($q) => $q->where('id', $menu->id))
+            $access = UserAccess::where('level_id', $user->level_id)
+                ->where('menu_id', $menu->id)
                 ->get();
 
-            // Default permissions dengan nilai false
-            $defaultPermissions = [
-                'access' => false,
-                'create' => false,
-                'update' => false,
-                'delete' => false
-            ];
+            $formattedAccess = $access->map(function($item) {
+                return [
+                    'type' => $item->permission,
+                    'status' => (bool)$item->status
+                ];
+            });
 
-            if ($access->isEmpty()) {
-                return ResponseHelper::jsonResponse(200, 'Access retrieved', $defaultPermissions);
-            }
-
-            $formattedAccess = $access->pluck('status', 'permission.params')
-                ->map(function ($value) {
-                    return (bool)$value;
-                })
-                ->toArray();
-
-            // Gabungkan permissions yang ada dengan default permissions
-            $finalAccess = array_merge($defaultPermissions, $formattedAccess);
-
-            return ResponseHelper::jsonResponse(200, 'Access retrieved', $finalAccess);
+            return ResponseHelper::jsonResponse(200, 'Access retrieved', $formattedAccess);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return ResponseHelper::jsonResponse(404, 'Menu not found');
         } catch (\Exception $e) {
@@ -75,7 +60,7 @@ class AccessController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $access = UserAccess::whereNull('deleted_by_id')
                 ->where('id', $id)
                 ->with(['level:id,name', 'permission:id,params,menu_id'])
@@ -95,7 +80,6 @@ class AccessController extends Controller
                 'status' => (bool)$access->status,
                 'created_at' => $access->created_at
             ]);
-
         } catch (\Exception $e) {
             return ResponseHelper::jsonResponse(500, 'Failed to fetch access', $e->getMessage());
         }
@@ -105,7 +89,7 @@ class AccessController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $validated = $request->validate([
                 'level_id' => 'required|exists:user_levels,id',
                 'permission_id' => 'required|exists:user_permissions,id',
@@ -127,7 +111,7 @@ class AccessController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $access = UserAccess::whereNull('deleted_by_id')->where('id', $id)->first();
             if (!$access) {
                 return ResponseHelper::jsonResponse(404, 'Access not found', null);
@@ -154,7 +138,7 @@ class AccessController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $access = UserAccess::whereNull('deleted_by_id')->where('id', $id)->first();
             if (!$access) {
                 return ResponseHelper::jsonResponse(404, 'Access not found', null);

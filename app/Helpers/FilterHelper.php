@@ -34,8 +34,10 @@ class FilterHelper
                 }
             }
         }
-        // Soft delete
-        $query->whereNull('deleted_by_id');
+
+        // Soft delete dengan pengecekan nama tabel
+        $table = $query->getModel()->getTable();
+        $query->whereNull($table . '.deleted_by_id');
 
         // Sorting
         if ($sort) {

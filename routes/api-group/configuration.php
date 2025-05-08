@@ -1,8 +1,7 @@
 <?php
 
-use App\Http\Controllers\Config\AccessController;
 use App\Http\Controllers\Config\MenuController;
-use App\Http\Controllers\Config\PermissionController;
+use App\Http\Controllers\Config\ParamController;
 use App\Http\Controllers\Config\UserController;
 use App\Http\Controllers\Config\UserLevelController;
 use Illuminate\Support\Facades\Route;
@@ -35,15 +34,16 @@ Route::prefix('master')->group(function () {
         Route::put('/{id}', [MenuController::class, 'update']);
     });
 
-    Route::prefix('access')->group(function () {
-        Route::get('/', [AccessController::class, 'index']);
-        Route::post('/', [AccessController::class, 'store']);
-        Route::get('/{id}', [AccessController::class, 'show']);
-        Route::put('/{id}', [AccessController::class, 'update']);
-        Route::delete('/{id}', [AccessController::class, 'destroy']);
+    Route::prefix('param')->group(function () {
+        Route::get('/', [ParamController::class, 'index']);
+        Route::get('/{id}', [ParamController::class, 'show']);
+        Route::put('/{id}', [ParamController::class, 'update']);
     });
-
-    Route::prefix('permission')->group(function () {
-        Route::get('/dropdown', [PermissionController::class, 'dropdown']);
-    });
+    // Route::prefix('access')->group(function () {
+    //     Route::get('/', [AccessController::class, 'index']);
+    //     Route::post('/', [AccessController::class, 'store']);
+    //     Route::get('/{id}', [AccessController::class, 'show']);
+    //     Route::put('/{id}', [AccessController::class, 'update']);
+    //     Route::delete('/{id}', [AccessController::class, 'destroy']);
+    // });
 });

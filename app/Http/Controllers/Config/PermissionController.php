@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Helpers\AuthHelper;
 use App\Helpers\ResponseHelper;
+use App\Models\UserAccess;
 use App\Models\UserPermission;
 
 class PermissionController extends Controller
@@ -15,7 +16,7 @@ class PermissionController extends Controller
         try {
             AuthHelper::requireAuth();
             
-            $permissions = UserPermission::select('id', 'name')
+            $permissions = UserAccess::select('id', 'name')
                 ->whereNull('deleted_by_id')
                 ->when($request->key, function($query) use ($request) {
                     $query->where('params', 'like', '%'.$request->key.'%');
