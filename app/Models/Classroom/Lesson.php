@@ -2,7 +2,7 @@
 
 namespace App\Models\Classroom;
 
-use App\Models\Learning\Topic;
+use App\Models\Classroom\Topic;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 

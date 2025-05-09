@@ -6,6 +6,9 @@ use App\Http\Controllers\Learning\TopicController;
 use App\Http\Controllers\Learning\FeedController;
 use App\Http\Controllers\Learning\LessonController;
 use App\Http\Controllers\Learning\QuizController;
+use App\Http\Controllers\Learning\AssignmentController;
+use App\Http\Controllers\Learning\AnnouncementController;
+use App\Http\Controllers\Learning\StudentPerformanceController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -33,9 +36,13 @@ Route::prefix('lesson')->group(function () {
     Route::delete('/{id}', [LessonController::class, 'destroy']); 
 });
 
-
-// =============================================
-
+// Route::prefix('feed')->group(function () {
+//     Route::get('/', [FeedController::class, 'index']);         
+//     Route::post('/', [FeedController::class, 'store']);        
+//     Route::get('/{id}', [FeedController::class, 'show']);      
+//     Route::put('/{id}', [FeedController::class, 'update']);    
+//     Route::delete('/{id}', [FeedController::class, 'destroy']); 
+// });
 
 Route::prefix('certif')->group(function () {
     Route::get('/', [CertificateController::class, 'index']);         
@@ -43,15 +50,6 @@ Route::prefix('certif')->group(function () {
     Route::get('/{id}', [CertificateController::class, 'show']);      
     Route::put('/{id}', [CertificateController::class, 'update']);    
     Route::delete('/{id}', [CertificateController::class, 'destroy']); 
-});
-
-
-Route::prefix('feed')->group(function () {
-    Route::get('/', [FeedController::class, 'index']);         
-    Route::post('/', [FeedController::class, 'store']);        
-    Route::get('/{id}', [FeedController::class, 'show']);      
-    Route::put('/{id}', [FeedController::class, 'update']);    
-    Route::delete('/{id}', [FeedController::class, 'destroy']); 
 });
 
 Route::prefix('quiz')->group(function () {
@@ -62,3 +60,26 @@ Route::prefix('quiz')->group(function () {
     Route::delete('/{id}', [QuizController::class, 'destroy']); 
 });
 
+Route::prefix('assignment')->group(function () {
+    Route::get('/', [AssignmentController::class, 'index']);         
+    Route::post('/', [AssignmentController::class, 'store']);        
+    Route::get('/{id}', [AssignmentController::class, 'show']);      
+    Route::put('/{id}', [AssignmentController::class, 'update']);    
+    Route::delete('/{id}', [AssignmentController::class, 'destroy']); 
+});
+
+Route::prefix('announcement')->group(function () {
+    Route::get('/', [AnnouncementController::class, 'index']);         
+    Route::post('/', [AnnouncementController::class, 'store']);        
+    Route::get('/{id}', [AnnouncementController::class, 'show']);      
+    Route::put('/{id}', [AnnouncementController::class, 'update']);    
+    Route::delete('/{id}', [AnnouncementController::class, 'destroy']); 
+});
+
+Route::prefix('performance')->group(function () {
+    Route::get('/', [StudentPerformanceController::class, 'index']);         
+    Route::post('/', [StudentPerformanceController::class, 'store']);        
+    Route::get('/{id}', [StudentPerformanceController::class, 'show']);      
+    Route::put('/{id}', [StudentPerformanceController::class, 'update']);    
+    Route::delete('/{id}', [StudentPerformanceController::class, 'destroy']); 
+});
