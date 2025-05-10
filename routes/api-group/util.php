@@ -14,8 +14,8 @@ Route::prefix('util')->group(function () {
 
 Route::prefix('dropdown')->group(function () {
     Route::get('/user-level', [DropdownController::class, 'userLevel']);  
-    Route::get('/user', [DropdownController::class, 'user']);  
-    Route::get('/class', [DropdownController::class, 'class']);  
-    Route::get('/instructor', [DropdownController::class, 'instructor']);  
-    Route::get('/student', [DropdownController::class, 'student']);  
+    Route::get('/user', [DropdownController::class, 'user']);
+    Route::get('/province', [DropdownController::class, 'province']);
+    Route::get('/city', [DropdownController::class, 'city']);
+    Route::get('/district', [DropdownController::class, 'district']);
 });

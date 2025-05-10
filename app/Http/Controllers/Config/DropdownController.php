@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Helpers\AuthHelper;
 use App\Helpers\ResponseHelper;
-use App\Models\Classroom\Classes;
-use App\Models\Classroom\Instructor;
-use App\Models\Classroom\Student;
 use App\Models\User;
 use App\Models\UserLevel;
+use App\Models\Region\MasterProvince;
+use App\Models\Region\MasterCity;
+use App\Models\Region\MasterDistrict;
 
 class DropdownController extends Controller
 {
@@ -56,66 +56,57 @@ class DropdownController extends Controller
         }
     }
 
-    public function class(Request $request)
+    public function province(Request $request)
     {
         try {
-            AuthHelper::requireAuth();
-
-            $classes = Classes::select('id', 'name')
-                ->whereNull('deleted_by_id')
-                ->when($request->query('search'), function ($query, $search) {
-                    $query->where('name', 'like', '%' . $search . '%');
-                }, function ($query) {
-                    $query->limit(10);
+            $provinces = MasterProvince::select('code as id', 'name')
+                ->when($request->search, function($query) use ($request) {
+                    $query->where('name', 'like', '%'.$request->search.'%');
                 })
-                ->orderBy('name')
+                ->limit(10)
                 ->get();
 
-            return ResponseHelper::jsonResponse(200, 'Class dropdown fetched', $classes);
+            return ResponseHelper::jsonResponse(200, 'Province dropdown fetched', $provinces);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to fetch class dropdown', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to fetch province dropdown', $e->getMessage());
         }
     }
 
-    public function instructor(Request $request)
+    public function city(Request $request)
     {
         try {
-            AuthHelper::requireAuth();
-
-            $instructors = Instructor::select('id', 'name')
-                ->whereNull('deleted_by_id')
-                ->when($request->query('search'), function ($query, $search) {
-                    $query->where('name', 'like', '%' . $search . '%');
-                }, function ($query) {
-                    $query->limit(10);
+            $cities = MasterCity::select('code as id', 'name', 'province_code')
+                ->when($request->province_code, function($query) use ($request) {
+                    $query->where('province_code', $request->province_code);
                 })
-                ->orderBy('name')
+                ->when($request->search, function($query) use ($request) {
+                    $query->where('name', 'like', '%'.$request->search.'%');
+                })
+                ->limit(10)
                 ->get();
 
-            return ResponseHelper::jsonResponse(200, 'Instructor dropdown fetched', $instructors);
+            return ResponseHelper::jsonResponse(200, 'City dropdown fetched', $cities);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to fetch instructor dropdown', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to fetch city dropdown', $e->getMessage());
         }
     }
 
-    public function student(Request $request)
+    public function district(Request $request)
     {
         try {
-            AuthHelper::requireAuth();
-
-            $students = Student::select('id', 'name')
-                ->whereNull('deleted_by_id')
-                ->when($request->query('search'), function ($query, $search) {
-                    $query->where('name', 'like', '%' . $search . '%');
-                }, function ($query) {
-                    $query->limit(10);
+            $districts = MasterDistrict::select('code as id', 'name', 'city_code')
+                ->when($request->city_code, function($query) use ($request) {
+                    $query->where('city_code', $request->city_code);
                 })
-                ->orderBy('name')
+                ->when($request->search, function($query) use ($request) {
+                    $query->where('name', 'like', '%'.$request->search.'%');
+                })
+                ->limit(10)
                 ->get();
 
-            return ResponseHelper::jsonResponse(200, 'Students dropdown fetched', $students);
+            return ResponseHelper::jsonResponse(200, 'District dropdown fetched', $districts);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to fetch student dropdown', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to fetch district dropdown', $e->getMessage());
         }
     }
 }

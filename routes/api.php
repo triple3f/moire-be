@@ -3,6 +3,8 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Config\AuthenticationController;
+use App\Http\Controllers\Config\DropdownController;
+use App\Http\Controllers\EntryController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -21,12 +23,19 @@ Route::prefix('v1')->group(function () {
         Route::post('/verify-otp', [AuthenticationController::class, 'verifyOtp']); 
         Route::post('/reset-password', [AuthenticationController::class, 'resetPassword']);
     });
+    
+    Route::prefix('dropdown-no-auth')->group(function () {
+        Route::get('/province', [DropdownController::class, 'province']);
+        Route::get('/city', [DropdownController::class, 'city']);
+        Route::get('/district', [DropdownController::class, 'district']);
+    });
+
+    Route::post('/register', [EntryController::class, 'register']);
+
     // User routes, protected by auth:api (JWT) middleware
     Route::middleware('auth:jwt')->group(function () {
+        require __DIR__ . '/api-group/entry.php';
         require __DIR__ . '/api-group/util.php';
         require __DIR__ . '/api-group/configuration.php';
-        require __DIR__ . '/api-group/classroom.php';
-        require __DIR__ . '/api-group/student.php';
-        require __DIR__ . '/api-group/instructor.php';
     });
 });
