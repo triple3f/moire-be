@@ -19,6 +19,9 @@ return new class extends Migration
             $table->integer('status')->comment('0 -> unprocess, 1 -> process, 2 -> completed, 3 -> uncompleted');
             $table->string('toren_size')->nullable();
             $table->string('duration')->nullable();
+            $table->string('created_by_id', 20)->nullable(); // varchar(20), nullable
+            $table->string('updated_by_id', 20)->nullable(); // varchar(20), nullable
+            $table->string('deleted_by_id', 20)->nullable(); // varchar(20), nullable
             $table->timestamps();
 
             $table->foreign('province_id')->references('id')->on('master_province');

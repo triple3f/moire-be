@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('testimon', function (Blueprint $table) {
+        Schema::create('content_testimon', function (Blueprint $table) {
             $table->id(); // Auto-incrementing primary key (bigserial in PostgreSQL)
             $table->string('user_name'); // varchar(255) for user_name
             $table->string('user_title'); // varchar(255) for user_title
@@ -32,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('testimon');
+        Schema::dropIfExists('content_testimon');
     }
 };

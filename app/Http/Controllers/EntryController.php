@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AuthHelper;
+use App\Helpers\FilterHelper;
 use App\Models\Entry;
 use Illuminate\Http\Request;
 use App\Helpers\ResponseHelper;
@@ -77,17 +79,34 @@ class EntryController extends Controller
     public function index(Request $request)
     {
         try {
-            $entries = Entry::with(['province', 'city', 'district'])
-                ->when($request->search, function($query) use ($request) {
-                    $query->where('customer_name', 'like', '%'.$request->search.'%')
-                        ->orWhere('phone', 'like', '%'.$request->search.'%');
-                })
-                ->when($request->status !== null, function($query) use ($request) {
-                    $query->where('status', $request->status);
-                })
-                ->paginate($request->per_page ?? 10);
-
-            return ResponseHelper::jsonResponse(200, 'Entries fetched successfully', $entries);
+            AuthHelper::requireAuth();
+            $query = Entry::with([
+                'province:id,name as province_name', 
+                'city:id,name as city_name', 
+                'district:id,name as district_name'
+            ])
+            ->select(
+                'id', 
+                'customer_name', 
+                'phone', 
+                'province_id', 
+                'city_id', 
+                'district_id', 
+                'address', 
+                'status', 
+                'created_at'
+            )
+            ->when($request->search, function($query) use ($request) {
+                $query->where('customer_name', 'like', '%'.$request->search.'%')
+                    ->orWhere('phone', 'like', '%'.$request->search.'%');
+            })
+            ->when($request->status !== null, function($query) use ($request) {
+                $query->where('status', $request->status);
+            });
+    
+            $result = FilterHelper::filterAndPaginate($query, $request);
+    
+            return ResponseHelper::jsonResponse(200, 'Entries fetched successfully', $result);
         } catch (\Exception $e) {
             return ResponseHelper::jsonResponse(500, 'Failed to fetch entries', $e->getMessage());
         }

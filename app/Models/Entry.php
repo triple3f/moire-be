@@ -18,7 +18,10 @@ class Entry extends Model
         'address',
         'status',
         'toren_size',
-        'duration'
+        'duration',
+        'created_by_id',
+        'updated_by_id',
+        'deleted_by_id',
     ];
 
     protected $casts = [
@@ -33,16 +36,16 @@ class Entry extends Model
 
     public function province()
     {
-        return $this->belongsTo(MasterProvince::class, 'province_code', 'code');
+        return $this->belongsTo(MasterProvince::class, 'province_id', 'id');
     }
 
     public function city()
     {
-        return $this->belongsTo(MasterCity::class, 'city_code', 'code');
+        return $this->belongsTo(MasterCity::class, 'city_id', 'id');
     }
 
     public function district()
     {
-        return $this->belongsTo(MasterDistrict::class, 'district_code', 'code');
+        return $this->belongsTo(MasterDistrict::class, 'district_id', 'id');
     }
 }

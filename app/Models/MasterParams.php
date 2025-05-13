@@ -14,6 +14,7 @@ class MasterParams extends Model
         'id',
         'lang',
         'param',
+        'image',
         'value',
         'description',
         'status',

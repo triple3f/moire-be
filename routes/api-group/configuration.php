@@ -39,11 +39,4 @@ Route::prefix('master')->group(function () {
         Route::get('/{id}', [ParamController::class, 'show']);
         Route::put('/{id}', [ParamController::class, 'update']);
     });
-    // Route::prefix('access')->group(function () {
-    //     Route::get('/', [AccessController::class, 'index']);
-    //     Route::post('/', [AccessController::class, 'store']);
-    //     Route::get('/{id}', [AccessController::class, 'show']);
-    //     Route::put('/{id}', [AccessController::class, 'update']);
-    //     Route::delete('/{id}', [AccessController::class, 'destroy']);
-    // });
 });
