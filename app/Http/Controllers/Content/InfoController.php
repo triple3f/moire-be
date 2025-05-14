@@ -9,6 +9,8 @@ use App\Helpers\ResponseHelper;
 use App\Helpers\AuthHelper;
 use App\Helpers\FilterHelper;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class InfoController extends Controller
 {
@@ -18,25 +20,25 @@ class InfoController extends Controller
             AuthHelper::requireAuth();
             
             $query = Info::select(
-                'info.id',
-                'info.title',
-                'info.description',
-                'info.category',
-                'info.image',
-                'info.status',
+                'content_info.id',
+                'content_info.title',
+                'content_info.content',
+                'content_info.category',
+                'content_info.image',
+                'content_info.status',
                 'users.name as author_name',
-                'info.created_at'
+                'content_info.created_at'
             )
-                ->leftJoin('users', 'info.created_by_id', '=', 'users.id')
+                ->leftJoin('users', 'content_info.created_by_id', '=', 'users.id')
                 ->when($request->search, function($query) use ($request) {
-                    $query->where('info.title', 'like', '%'.$request->search.'%')
-                        ->orWhere('info.description', 'like', '%'.$request->search.'%');
+                    $query->where('content_info.title', 'like', '%'.$request->search.'%')
+                        ->orWhere('content_info.description', 'like', '%'.$request->search.'%');
                 })
                 ->when($request->category, function($query) use ($request) {
-                    $query->where('info.category', $request->category);
+                    $query->where('content_info.category', $request->category);
                 })
                 ->when($request->status !== null, function($query) use ($request) {
-                    $query->where('info.status', $request->status);
+                    $query->where('content_info.status', $request->status);
                 });
     
             $result = FilterHelper::filterAndPaginate($query, $request);
@@ -54,19 +56,35 @@ class InfoController extends Controller
             
             $validated = $request->validate([
                 'title' => 'required|string|max:255',
-                'subtitle' => 'required|string|max:255',
-                'image' => 'required|string',
-                'status' => 'integer|in:0,1'
+                'content' => 'required|string',
+                'image' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+                'category' => 'required|string',
+                'status' => 'sometimes|integer|in:0,1',
+                'storage_driver' => 'sometimes|string|in:local,google'
             ]);
 
-            $service = Info::create($validated);
+            // Handle image upload
+            if ($request->hasFile('image')) {
+                $image = $request->file('image');
+                $imageName = Str::uuid() . '.' . $image->getClientOriginalExtension();
+                $validated['image'] = $imageName;
+                
+                $driver = $request->input('storage_driver', 'local');
+                Storage::disk($driver)->put(
+                    'info/' . $imageName,
+                    file_get_contents($image)
+                );
+            }
 
-            return ResponseHelper::jsonResponse(201, 'Service created successfully', $service);
+            $validated['created_by_id'] = AuthHelper::getAuthUserId();
+            $info = Info::create($validated);
+
+            return ResponseHelper::jsonResponse(201, 'Info created successfully', $info);
         } catch (ValidationException $e) {
             $errors = collect($e->errors())->flatten()->all();
             return ResponseHelper::jsonResponse(422, 'Validation error', $errors);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to create service', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to create info', $e->getMessage());
         }
     }
 
@@ -75,11 +93,23 @@ class InfoController extends Controller
         try {
             AuthHelper::requireAuth();
             
-            $service = Info::findOrFail($id);
+            $info = Info::select(
+                'content_info.id',
+                'content_info.title',
+                'content_info.content',
+                'content_info.category',
+                'content_info.image',
+                'content_info.status',
+                'users.name as author_name',
+                'content_info.created_at'
+            )
+            ->leftJoin('users', 'content_info.created_by_id', '=', 'users.id')
+            ->where('content_info.id', $id)
+            ->firstOrFail();
             
-            return ResponseHelper::jsonResponse(200, 'Service fetched successfully', $service);
+            return ResponseHelper::jsonResponse(200, 'Info fetched successfully', $info);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(404, 'Service not found', $e->getMessage());
+            return ResponseHelper::jsonResponse(404, 'Info not found', $e->getMessage());
         }
     }
 
@@ -88,23 +118,43 @@ class InfoController extends Controller
         try {
             AuthHelper::requireAuth();
             
-            $service = Info::findOrFail($id);
+            $info = Info::findOrFail($id);
             
             $validated = $request->validate([
-                'title' => 'string|max:255',
-                'subtitle' => 'string|max:255',
-                'image' => 'string',
-                'status' => 'integer|in:0,1'
+                'title' => 'sometimes|string|max:255',
+                'description' => 'sometimes|string',
+                'image' => 'sometimes|image|mimes:jpeg,png,jpg|max:2048',
+                'category' => 'sometimes|string',
+                'status' => 'sometimes|integer|in:0,1',
+                'storage_driver' => 'sometimes|string|in:local,google'
             ]);
 
-            $service->update($validated);
+            // Handle image update
+            if ($request->hasFile('image')) {
+                // Delete old image if exists
+                if ($info->image) {
+                    Storage::disk('public')->delete('info/' . $info->image);
+                }
+                
+                $image = $request->file('image');
+                $imageName = Str::uuid() . '.' . $image->getClientOriginalExtension();
+                $validated['image'] = $imageName;
+                
+                $driver = $request->input('storage_driver', 'local');
+                Storage::disk($driver)->put(
+                    'info/' . $imageName,
+                    file_get_contents($image)
+                );
+            }
 
-            return ResponseHelper::jsonResponse(200, 'Service updated successfully', $service);
+            $info->update($validated);
+
+            return ResponseHelper::jsonResponse(200, 'Info updated successfully', $info);
         } catch (ValidationException $e) {
             $errors = collect($e->errors())->flatten()->all();
             return ResponseHelper::jsonResponse(422, 'Validation error', $errors);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to update service', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to update info', $e->getMessage());
         }
     }
 
@@ -113,12 +163,18 @@ class InfoController extends Controller
         try {
             AuthHelper::requireAuth();
             
-            $service = Info::findOrFail($id);
-            $service->delete();
+            $info = Info::findOrFail($id);
+            
+            // Delete image if exists
+            if ($info->image) {
+                Storage::disk('public')->delete('info/' . $info->image);
+            }
+            
+            $info->delete();
 
-            return ResponseHelper::jsonResponse(200, 'Service deleted successfully');
+            return ResponseHelper::jsonResponse(200, 'Info deleted successfully');
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to delete service', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to delete info', $e->getMessage());
         }
     }
 }

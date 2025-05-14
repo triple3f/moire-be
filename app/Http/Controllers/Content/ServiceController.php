@@ -9,6 +9,8 @@ use App\Helpers\ResponseHelper;
 use App\Helpers\AuthHelper;
 use App\Helpers\FilterHelper;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ServiceController extends Controller
 {
@@ -42,10 +44,25 @@ class ServiceController extends Controller
             $validated = $request->validate([
                 'title' => 'required|string|max:255',
                 'subtitle' => 'required|string|max:255',
-                'image' => 'required|string',
-                'status' => 'integer|in:0,1'
+                'image' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+                'status' => 'sometimes|integer|in:0,1',
+                'storage_driver' => 'sometimes|string|in:local,google'
             ]);
 
+            // Handle image upload
+            if ($request->hasFile('image')) {
+                $image = $request->file('image');
+                $imageName = Str::uuid() . '.' . $image->getClientOriginalExtension();
+                $validated['image'] = $imageName;
+                
+                $driver = $request->input('storage_driver', 'local');
+                Storage::disk($driver)->put(
+                    'services/' . $imageName,
+                    file_get_contents($image)
+                );
+            }
+
+            $validated['created_by_id'] = AuthHelper::getAuthUserId();
             $service = Service::create($validated);
 
             return ResponseHelper::jsonResponse(201, 'Service created successfully', $service);
@@ -78,11 +95,30 @@ class ServiceController extends Controller
             $service = Service::findOrFail($id);
             
             $validated = $request->validate([
-                'title' => 'string|max:255',
-                'subtitle' => 'string|max:255',
-                'image' => 'string',
-                'status' => 'integer|in:0,1'
+                'title' => 'sometimes|string|max:255',
+                'subtitle' => 'sometimes|string|max:255',
+                'image' => 'sometimes|image|mimes:jpeg,png,jpg|max:2048',
+                'status' => 'sometimes|integer|in:0,1',
+                'storage_driver' => 'sometimes|string|in:local,google'
             ]);
+
+            // Handle image update
+            if ($request->hasFile('image')) {
+                // Delete old image if exists
+                if ($service->image) {
+                    Storage::disk('public')->delete('services/' . $service->image);
+                }
+                
+                $image = $request->file('image');
+                $imageName = Str::uuid() . '.' . $image->getClientOriginalExtension();
+                $validated['image'] = $imageName;
+                
+                $driver = $request->input('storage_driver', 'local');
+                Storage::disk($driver)->put(
+                    'services/' . $imageName,
+                    file_get_contents($image)
+                );
+            }
 
             $service->update($validated);
 
@@ -101,6 +137,12 @@ class ServiceController extends Controller
             AuthHelper::requireAuth();
             
             $service = Service::findOrFail($id);
+            
+            // Delete image if exists
+            if ($service->image) {
+                Storage::disk('public')->delete('services/' . $service->image);
+            }
+            
             $service->delete();
 
             return ResponseHelper::jsonResponse(200, 'Service deleted successfully');

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Content;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Content\Porto;
+use Illuminate\Http\Request;
 use App\Helpers\ResponseHelper;
 use App\Helpers\AuthHelper;
 use App\Helpers\FilterHelper;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PortoController extends Controller
 {
@@ -28,9 +30,9 @@ class PortoController extends Controller
 
             $result = FilterHelper::filterAndPaginate($query, $request);
             
-            return ResponseHelper::jsonResponse(200, 'Services fetched successfully', $result);
+            return ResponseHelper::jsonResponse(200, 'Portfolios fetched successfully', $result);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to fetch services', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to fetch portfolios', $e->getMessage());
         }
     }
 
@@ -42,18 +44,33 @@ class PortoController extends Controller
             $validated = $request->validate([
                 'title' => 'required|string|max:255',
                 'subtitle' => 'required|string|max:255',
-                'image' => 'required|string',
-                'status' => 'integer|in:0,1'
+                'image' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+                'status' => 'sometimes|integer|in:0,1',
+                'storage_driver' => 'sometimes|string|in:local,google'
             ]);
 
-            $service = Porto::create($validated);
+            // Handle image upload
+            if ($request->hasFile('image')) {
+                $image = $request->file('image');
+                $imageName = Str::uuid() . '.' . $image->getClientOriginalExtension();
+                $validated['image'] = $imageName;
+                
+                $driver = $request->input('storage_driver', 'local');
+                Storage::disk($driver)->put(
+                    'portfolios/' . $imageName,
+                    file_get_contents($image)
+                );
+            }
 
-            return ResponseHelper::jsonResponse(201, 'Service created successfully', $service);
+            $validated['created_by_id'] = AuthHelper::getAuthUserId();
+            $porto = Porto::create($validated);
+
+            return ResponseHelper::jsonResponse(201, 'Portfolio created successfully', $porto);
         } catch (ValidationException $e) {
             $errors = collect($e->errors())->flatten()->all();
             return ResponseHelper::jsonResponse(422, 'Validation error', $errors);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to create service', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to create portfolio', $e->getMessage());
         }
     }
 
@@ -62,11 +79,11 @@ class PortoController extends Controller
         try {
             AuthHelper::requireAuth();
             
-            $service = Porto::findOrFail($id);
+            $porto = Porto::findOrFail($id);
             
-            return ResponseHelper::jsonResponse(200, 'Service fetched successfully', $service);
+            return ResponseHelper::jsonResponse(200, 'Portfolio fetched successfully', $porto);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(404, 'Service not found', $e->getMessage());
+            return ResponseHelper::jsonResponse(404, 'Portfolio not found', $e->getMessage());
         }
     }
 
@@ -75,23 +92,42 @@ class PortoController extends Controller
         try {
             AuthHelper::requireAuth();
             
-            $service = Porto::findOrFail($id);
+            $porto = Porto::findOrFail($id);
             
             $validated = $request->validate([
-                'title' => 'string|max:255',
-                'subtitle' => 'string|max:255',
-                'image' => 'string',
-                'status' => 'integer|in:0,1'
+                'title' => 'sometimes|string|max:255',
+                'subtitle' => 'sometimes|string|max:255',
+                'image' => 'sometimes|image|mimes:jpeg,png,jpg|max:2048',
+                'status' => 'sometimes|integer|in:0,1',
+                'storage_driver' => 'sometimes|string|in:local,google'
             ]);
 
-            $service->update($validated);
+            // Handle image update
+            if ($request->hasFile('image')) {
+                // Delete old image if exists
+                if ($porto->image) {
+                    Storage::disk('public')->delete('portfolios/' . $porto->image);
+                }
+                
+                $image = $request->file('image');
+                $imageName = Str::uuid() . '.' . $image->getClientOriginalExtension();
+                $validated['image'] = $imageName;
+                
+                $driver = $request->input('storage_driver', 'local');
+                Storage::disk($driver)->put(
+                    'portfolios/' . $imageName,
+                    file_get_contents($image)
+                );
+            }
 
-            return ResponseHelper::jsonResponse(200, 'Service updated successfully', $service);
+            $porto->update($validated);
+
+            return ResponseHelper::jsonResponse(200, 'Portfolio updated successfully', $porto);
         } catch (ValidationException $e) {
             $errors = collect($e->errors())->flatten()->all();
             return ResponseHelper::jsonResponse(422, 'Validation error', $errors);
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to update service', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to update portfolio', $e->getMessage());
         }
     }
 
@@ -100,12 +136,18 @@ class PortoController extends Controller
         try {
             AuthHelper::requireAuth();
             
-            $service = Porto::findOrFail($id);
-            $service->delete();
+            $porto = Porto::findOrFail($id);
+            
+            // Delete image if exists
+            if ($porto->image) {
+                Storage::disk('public')->delete('portfolios/' . $porto->image);
+            }
+            
+            $porto->delete();
 
-            return ResponseHelper::jsonResponse(200, 'Service deleted successfully');
+            return ResponseHelper::jsonResponse(200, 'Portfolio deleted successfully');
         } catch (\Exception $e) {
-            return ResponseHelper::jsonResponse(500, 'Failed to delete service', $e->getMessage());
+            return ResponseHelper::jsonResponse(500, 'Failed to delete portfolio', $e->getMessage());
         }
     }
 }

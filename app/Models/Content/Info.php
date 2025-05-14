@@ -10,6 +10,7 @@ class Info extends Model
     protected $fillable = [
         'title',
         'subtitle',
+        'content',
         'category',
         'image',
         'status',
