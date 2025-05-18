@@ -49,9 +49,11 @@ class FaqController extends Controller
                 'question' => 'required|string',
                 'answer' => 'required|string',
                 'category' => 'required|string',
-                'lang' => 'required|string',
-                'status' => 'integer|in:0,1'
             ]);
+
+            $validated['created_by_id'] = AuthHelper::getAuthUserId();
+            $validated['lang'] = 'id';
+            $validated['status'] = 1;
 
             $faq = Faq::create($validated);
 
@@ -88,9 +90,11 @@ class FaqController extends Controller
                 'question' => 'string',
                 'answer' => 'string',
                 'category' => 'string',
-                'lang' => 'string',
-                'status' => 'integer|in:0,1'
             ]);
+
+            $validated['created_by_id'] = AuthHelper::getAuthUserId();
+            $validated['lang'] = 'id';
+            $validated['status'] = 1;
 
             $faq->update($validated);
 

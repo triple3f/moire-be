@@ -19,7 +19,6 @@ class LandingController extends Controller
     public function index()
     {
         try {
-            $domain = env('APP_URL');
             $result = MasterParams::select(
                 'id',
                 'param',
