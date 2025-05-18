@@ -8,6 +8,7 @@ use App\Helpers\AuthHelper;
 use App\Helpers\ResponseHelper;
 use App\Helpers\FilterHelper;
 use App\Models\Content\Testimoni;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
@@ -23,9 +24,9 @@ class TestimoniController extends Controller
                 'id',
                 'user_name as name',
                 'user_title as title',
-                'user_image as image',
+                DB::raw("CONCAT('/storage/testimonials/users/', user_image) as image"),
                 'company_name as company',
-                'company_image as company_image',
+                DB::raw("CONCAT('/storage/testimonials/companies/', company_image) as company_image"),
                 'testimon as comment',
                 'rating as rating',
                 'status',

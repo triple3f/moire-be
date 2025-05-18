@@ -12,12 +12,14 @@ use App\Models\Content\Service;
 use App\Models\Content\Testimoni;
 use App\Models\MasterParams;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class LandingController extends Controller
 {
     public function index()
     {
         try {
+            $domain = env('APP_URL');
             $result = MasterParams::select(
                 'id',
                 'param',
@@ -40,13 +42,14 @@ class LandingController extends Controller
     public function testimoni(Request $request)
     {
         try {
+            $domain = env('APP_URL');
             $query = Testimoni::select(
                 'id',
                 'user_name as name',
                 'user_title as title',
-                'user_image as image',
+                DB::raw("CONCAT('$domain/storage/testimonials/users/', user_image) as image"),
                 'company_name as company',
-                'company_image as company_image',
+                DB::raw("CONCAT('$domain/storage/testimonials/companies/', company_image) as company_image"),
                 'testimon as comment',
                 'rating as rating',
                 'status',
@@ -69,7 +72,15 @@ class LandingController extends Controller
     public function service(Request $request)
     {
         try {
-            $query = Service::select('id', 'title', 'subtitle', 'image', 'status', 'created_at')
+            $domain = env('APP_URL');
+            $query = Service::select(
+                'id', 
+                'title', 
+                'subtitle', 
+                DB::raw("CONCAT('$domain/storage/services/', image) as image"),
+                'status', 
+                'created_at'
+            )
                 ->when($request->search, function($query) use ($request) {
                     $query->where('title', 'like', '%'.$request->search.'%')
                         ->orWhere('subtitle', 'like', '%'.$request->search.'%');
@@ -89,7 +100,15 @@ class LandingController extends Controller
     public function offer(Request $request)
     {
         try {
-            $query = Offer::select('id', 'title', 'subtitle', 'image', 'status', 'created_at')
+            $domain = env('APP_URL');
+            $query = Offer::select(
+                'id', 
+                'title', 
+                'subtitle', 
+                DB::raw("CONCAT('$domain/storage/offers/', image) as image"),
+                'status', 
+                'created_at'
+            )
                 ->when($request->search, function($query) use ($request) {
                     $query->where('title', 'like', '%'.$request->search.'%')
                         ->orWhere('subtitle', 'like', '%'.$request->search.'%');
@@ -109,7 +128,16 @@ class LandingController extends Controller
     public function porto(Request $request)
     {
         try {
-            $query = Porto::select('id', 'title', 'subtitle', 'image', 'status', 'created_at')
+            $domain = env('APP_URL');
+            $query = Porto::select(
+                'id', 
+                'title', 
+                'subtitle', 
+                // 'image', 
+                DB::raw("CONCAT('$domain/storage/portofolios/', image) as image"),
+                'status', 
+                'created_at'
+            )
                 ->when($request->search, function($query) use ($request) {
                     $query->where('title', 'like', '%'.$request->search.'%')
                         ->orWhere('subtitle', 'like', '%'.$request->search.'%');
@@ -155,12 +183,13 @@ class LandingController extends Controller
     public function info(Request $request)
     {
         try {
+            $domain = env('APP_URL');
             $query = Info::select(
                 'content_info.id',
                 'content_info.title',
-                'content_info.subtitle as description',
+                'content_info.content as description',
                 'content_info.category',
-                'content_info.image',
+                DB::raw("CONCAT('$domain/storage/info/', content_info.image) as image"),
                 'content_info.status',
                 'users.name as author',
                 'content_info.created_at'

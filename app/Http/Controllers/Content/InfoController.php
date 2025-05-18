@@ -8,6 +8,7 @@ use App\Models\Content\Info;
 use App\Helpers\ResponseHelper;
 use App\Helpers\AuthHelper;
 use App\Helpers\FilterHelper;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -18,31 +19,31 @@ class InfoController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $query = Info::select(
                 'content_info.id',
                 'content_info.title',
                 'content_info.content',
                 'content_info.category',
-                'content_info.image',
+                DB::raw("CONCAT('/storage/public/info/', content_info.image) as image"),
                 'content_info.status',
                 'users.name as author_name',
                 'content_info.created_at'
             )
                 ->leftJoin('users', 'content_info.created_by_id', '=', 'users.id')
-                ->when($request->search, function($query) use ($request) {
-                    $query->where('content_info.title', 'like', '%'.$request->search.'%')
-                        ->orWhere('content_info.description', 'like', '%'.$request->search.'%');
+                ->when($request->search, function ($query) use ($request) {
+                    $query->where('content_info.title', 'like', '%' . $request->search . '%')
+                        ->orWhere('content_info.description', 'like', '%' . $request->search . '%');
                 })
-                ->when($request->category, function($query) use ($request) {
+                ->when($request->category, function ($query) use ($request) {
                     $query->where('content_info.category', $request->category);
                 })
-                ->when($request->status !== null, function($query) use ($request) {
+                ->when($request->status !== null, function ($query) use ($request) {
                     $query->where('content_info.status', $request->status);
                 });
-    
+
             $result = FilterHelper::filterAndPaginate($query, $request);
-            
+
             return ResponseHelper::jsonResponse(200, 'Info fetched successfully', $result);
         } catch (\Exception $e) {
             return ResponseHelper::jsonResponse(500, 'Failed to fetch info', $e->getMessage());
@@ -53,7 +54,7 @@ class InfoController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $validated = $request->validate([
                 'title' => 'required|string|max:255',
                 'content' => 'required|string',
@@ -68,7 +69,7 @@ class InfoController extends Controller
                 $image = $request->file('image');
                 $imageName = Str::uuid() . '.' . $image->getClientOriginalExtension();
                 $validated['image'] = $imageName;
-                
+
                 $driver = $request->input('storage_driver', 'local');
                 Storage::disk($driver)->put(
                     'info/' . $imageName,
@@ -92,7 +93,7 @@ class InfoController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $info = Info::select(
                 'content_info.id',
                 'content_info.title',
@@ -103,10 +104,10 @@ class InfoController extends Controller
                 'users.name as author_name',
                 'content_info.created_at'
             )
-            ->leftJoin('users', 'content_info.created_by_id', '=', 'users.id')
-            ->where('content_info.id', $id)
-            ->firstOrFail();
-            
+                ->leftJoin('users', 'content_info.created_by_id', '=', 'users.id')
+                ->where('content_info.id', $id)
+                ->firstOrFail();
+
             return ResponseHelper::jsonResponse(200, 'Info fetched successfully', $info);
         } catch (\Exception $e) {
             return ResponseHelper::jsonResponse(404, 'Info not found', $e->getMessage());
@@ -117,9 +118,9 @@ class InfoController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $info = Info::findOrFail($id);
-            
+
             $validated = $request->validate([
                 'title' => 'sometimes|string|max:255',
                 'description' => 'sometimes|string',
@@ -135,11 +136,11 @@ class InfoController extends Controller
                 if ($info->image) {
                     Storage::disk('public')->delete('info/' . $info->image);
                 }
-                
+
                 $image = $request->file('image');
                 $imageName = Str::uuid() . '.' . $image->getClientOriginalExtension();
                 $validated['image'] = $imageName;
-                
+
                 $driver = $request->input('storage_driver', 'local');
                 Storage::disk($driver)->put(
                     'info/' . $imageName,
@@ -162,14 +163,14 @@ class InfoController extends Controller
     {
         try {
             AuthHelper::requireAuth();
-            
+
             $info = Info::findOrFail($id);
-            
+
             // Delete image if exists
             if ($info->image) {
                 Storage::disk('public')->delete('info/' . $info->image);
             }
-            
+
             $info->delete();
 
             return ResponseHelper::jsonResponse(200, 'Info deleted successfully');

@@ -9,7 +9,6 @@ class Info extends Model
     protected $table = 'content_info';
     protected $fillable = [
         'title',
-        'subtitle',
         'content',
         'category',
         'image',
