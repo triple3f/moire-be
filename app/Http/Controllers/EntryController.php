@@ -21,7 +21,7 @@ class EntryController extends Controller
                 'phone' => 'required|string|max:20',
                 'province_code' => 'required|exists:master_province,code',
                 'city_code' => 'required|exists:master_city,code',
-                'district_code' => 'required|exists:master_district,code',
+                // 'district_code' => 'required|exists:master_district,code',
                 'address' => 'required|string',
                 'toren_size' => 'nullable|string',
                 'duration' => 'nullable|string'
@@ -30,13 +30,13 @@ class EntryController extends Controller
             // Ambil ID dari masing-masing master data berdasarkan code
             $province = MasterProvince::where('code', $validated['province_code'])->first();
             $city = MasterCity::where('code', $validated['city_code'])->first();
-            $district = MasterDistrict::where('code', $validated['district_code'])->first();
+            // $district = MasterDistrict::where('code', $validated['district_code'])->first();
     
             // Ganti code dengan id untuk disimpan
             $entryData = array_merge($validated, [
                 'province_id' => $province->id,
                 'city_id' => $city->id,
-                'district_id' => $district->id,
+                'district_id' => null,
                 'status' => Entry::STATUS_UNPROCESS
             ]);
     
