@@ -63,7 +63,7 @@ class DropdownController extends Controller
                 ->when($request->search, function($query) use ($request) {
                     $query->where('name', 'like', '%'.$request->search.'%');
                 })
-                ->limit(10)
+                ->limit(100)
                 ->get();
 
             return ResponseHelper::jsonResponse(200, 'Province dropdown fetched', $provinces);
@@ -82,7 +82,7 @@ class DropdownController extends Controller
                 ->when($request->search, function($query) use ($request) {
                     $query->where('name', 'like', '%'.$request->search.'%');
                 })
-                ->limit(10)
+                ->limit(100)
                 ->get();
 
             return ResponseHelper::jsonResponse(200, 'City dropdown fetched', $cities);
@@ -101,7 +101,7 @@ class DropdownController extends Controller
                 ->when($request->search, function($query) use ($request) {
                     $query->where('name', 'like', '%'.$request->search.'%');
                 })
-                ->limit(10)
+                ->limit(100)
                 ->get();
 
             return ResponseHelper::jsonResponse(200, 'District dropdown fetched', $districts);
