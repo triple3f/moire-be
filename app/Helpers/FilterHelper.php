@@ -19,11 +19,25 @@ class FilterHelper
         $limit = $request->query('limit', 10);
         $page = $request->query('page', 1);
         $sort = $request->query('sort', null);
+        $search = $request->query('search', null); // Tambahkan parameter search
 
         // Exclude these from filtering
-        $param = $request->except(['page', 'limit', 'sort', 'deleted_by_id']);
+        $param = $request->except(['page', 'limit', 'sort', 'deleted_by_id', 'search']);
 
-        // Build search filters
+        // Handle general search across columns
+        if (!empty($search)) {
+            $query->where(function($q) use ($search, $query) {
+                $columns = $query->getModel()->getFillable();
+                foreach ($columns as $column) {
+                    // Skip date columns for general search
+                    if ($column !== 'created_at' && $column !== 'updated_at') {
+                        $q->orWhere($column, 'LIKE', '%' . $search . '%');
+                    }
+                }
+            });
+        }
+
+        // Build search filters for specific columns
         foreach ($param as $key => $value) {
             if (!empty($value)) {
                 if ($key === 'created_at') {
