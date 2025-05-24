@@ -103,8 +103,9 @@ class EntryController extends Controller
             ->when($request->status !== null, function($query) use ($request) {
                 $query->where('status', $request->status);
             });
-    
-            $result = FilterHelper::filterAndPaginate($query, $request);
+
+            $statusMap = Entry::statusMap();
+            $result = FilterHelper::filterAndPaginate($query, $request, $statusMap);
     
             return ResponseHelper::jsonResponse(200, 'Entries fetched successfully', $result);
         } catch (\Exception $e) {

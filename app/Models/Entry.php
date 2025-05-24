@@ -34,6 +34,16 @@ class Entry extends Model
     const STATUS_COMPLETED = 2;
     const STATUS_UNCOMPLETED = 3;
 
+    public static function statusMap(): array
+    {
+        return [
+            'Unprocess' => 0,
+            'Process' => 1,
+            'Completed' => 2,
+            'Uncompleted' => 3,
+        ];
+    }
+
     public function province()
     {
         return $this->belongsTo(MasterProvince::class, 'province_id', 'id');
@@ -48,4 +58,5 @@ class Entry extends Model
     {
         return $this->belongsTo(MasterDistrict::class, 'district_id', 'id');
     }
+
 }
