@@ -31,12 +31,12 @@ Route::prefix('settings')->group(function () {
 Route::prefix('master')->group(function () {
     Route::prefix('menu')->group(function () {
         Route::get('/', [MenuController::class, 'index']);
-        Route::put('/{id}', [MenuController::class, 'update']);
+        Route::post('/{id}', [MenuController::class, 'update']);
     });
 
     Route::prefix('param')->group(function () {
         Route::get('/', [ParamController::class, 'index']);
         Route::get('/{id}', [ParamController::class, 'show']);
-        Route::put('/{id}', [ParamController::class, 'update']);
+        Route::post('/{id}', [ParamController::class, 'update']);
     });
 });

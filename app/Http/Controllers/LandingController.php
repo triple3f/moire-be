@@ -133,7 +133,7 @@ class LandingController extends Controller
                 'title', 
                 'subtitle', 
                 // 'image', 
-                DB::raw("CONCAT('$domain/storage/portofolios/', image) as image"),
+                DB::raw("CONCAT('$domain/storage/portfolios/', image) as image"),
                 'status', 
                 'created_at'
             )
