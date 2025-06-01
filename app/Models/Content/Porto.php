@@ -10,6 +10,7 @@ class Porto extends Model
     protected $fillable = [
         'title',
         'subtitle',
+        'link',
         'image',
         'status',
         'created_by_id',

@@ -131,7 +131,8 @@ class LandingController extends Controller
             $query = Porto::select(
                 'id', 
                 'title', 
-                'subtitle', 
+                'subtitle',
+                'link', 
                 // 'image', 
                 DB::raw("CONCAT('$domain/storage/portfolios/', image) as image"),
                 'status', 

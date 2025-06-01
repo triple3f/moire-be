@@ -19,7 +19,7 @@ class PortoController extends Controller
         try {
             AuthHelper::requireAuth();
             
-            $query = Porto::select('id', 'title', 'subtitle', 'image', 'status', 'created_at')
+            $query = Porto::select('id', 'title', 'subtitle', 'image', 'link', 'status', 'created_at')
                 ->when($request->search, function($query) use ($request) {
                     $query->where('title', 'like', '%'.$request->search.'%')
                         ->orWhere('subtitle', 'like', '%'.$request->search.'%');
@@ -44,7 +44,8 @@ class PortoController extends Controller
             $validated = $request->validate([
                 'title' => 'required|string|max:255',
                 'subtitle' => 'required|string|max:255',
-                'image' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+                'link' => 'sometimes|string|max:255',
+                'image' => 'sometimes|image|mimes:jpeg,png,jpg|max:2048',
                 'status' => 'sometimes|integer|in:0,1',
                 'storage_driver' => 'sometimes|string|in:local,google'
             ]);
@@ -97,6 +98,7 @@ class PortoController extends Controller
             $validated = $request->validate([
                 'title' => 'sometimes|string|max:255',
                 'subtitle' => 'sometimes|string|max:255',
+                'link' => 'sometimes|string|max:255',
                 'image' => 'sometimes|image|mimes:jpeg,png,jpg|max:2048',
                 'status' => 'sometimes|integer|in:0,1',
                 'storage_driver' => 'sometimes|string|in:local,google'
